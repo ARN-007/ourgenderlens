@@ -1,158 +1,22 @@
 /* =========================================================
    OUR GENDER LENS — EVENTS PAGE
-   Independent JavaScript — No Dependencies
+   Backend-connected JavaScript — No Dependencies
 ========================================================= */
 
 
 /* =========================================================
-   EVENT DATA
-   Replace this data with the final OGL event information.
+   CONFIGURATION
 ========================================================= */
 
-const events = [
-    {
-        id: 1,
-        title: "Gender, Work & Social Change",
-        date: "15 September 2026",
-        time: "10:30 AM – 1:00 PM",
-        location: "New Delhi, India",
-        type: "Panel Discussion",
-        category: "Gender & Work",
-        description:
-            "A multidisciplinary conversation exploring changing workplaces, care responsibilities, economic participation, and the role of gender in shaping professional opportunities."
-    },
-
-    {
-        id: 2,
-        title: "Building Inclusive Public Spaces",
-        date: "28 September 2026",
-        time: "3:00 PM – 5:00 PM",
-        location: "Online",
-        type: "Webinar",
-        category: "Gender & Society",
-        description:
-            "An interactive discussion on how public spaces can become safer, more accessible, and more inclusive for people across different genders and communities."
-    },
-
-    {
-        id: 3,
-        title: "Gender Lens: Research to Action",
-        date: "10 October 2026",
-        time: "11:00 AM – 2:00 PM",
-        location: "Mumbai, India",
-        type: "Workshop",
-        category: "Research & Policy",
-        description:
-            "A practical workshop focused on translating gender research and evidence into meaningful policy, advocacy, and community action."
-    },
-
-    {
-        id: 4,
-        title: "Conversations on Care",
-        date: "24 October 2026",
-        time: "4:00 PM – 6:00 PM",
-        location: "Online",
-        type: "Conversation",
-        category: "Gender & Society",
-        description:
-            "A conversation examining unpaid care work, caregiving responsibilities, and the social and economic structures that shape everyday care."
-    },
-
-    {
-        id: 5,
-        title: "Gender & Climate Justice",
-        date: "8 November 2026",
-        time: "10:00 AM – 12:30 PM",
-        location: "Pune, India",
-        type: "Roundtable",
-        category: "Gender & Climate",
-        description:
-            "A roundtable bringing together researchers and practitioners to discuss the intersections between gender, climate change, resilience, and environmental justice."
-    },
-
-    {
-        id: 6,
-        title: "Young Voices, New Perspectives",
-        date: "21 November 2026",
-        time: "2:00 PM – 4:30 PM",
-        location: "Bengaluru, India",
-        type: "Youth Dialogue",
-        category: "Youth & Gender",
-        description:
-            "A youth-focused dialogue creating space for young people to share perspectives on identity, equality, representation, and social change."
-    },
-
-    {
-        id: 7,
-        title: "Gender Data & Evidence",
-        date: "5 December 2026",
-        time: "11:00 AM – 1:30 PM",
-        location: "Online",
-        type: "Research Seminar",
-        category: "Data & Research",
-        description:
-            "A seminar exploring how gender-responsive data and evidence can strengthen research, policymaking, and public understanding."
-    },
-
-    {
-        id: 8,
-        title: "Rethinking Representation",
-        date: "18 December 2026",
-        time: "5:00 PM – 7:00 PM",
-        location: "Kolkata, India",
-        type: "Public Dialogue",
-        category: "Representation",
-        description:
-            "A public dialogue examining representation in media, institutions, culture, and public life through a gender-responsive lens."
-    }
-];
+const EVENTS_API_URL = "http://127.0.0.1:5000/api/events";
 
 
-const pastEvents = [
-    {
-        id: 101,
-        title: "Understanding Gender in Everyday Life",
-        date: "18 July 2026",
-        location: "Online",
-        type: "Public Conversation",
-        category: "Gender & Society",
-        description:
-            "An introductory conversation exploring how gender influences everyday experiences, institutions, relationships, and opportunities."
-    },
+/* =========================================================
+   EVENT DATA
+========================================================= */
 
-    {
-        id: 102,
-        title: "Gender-Responsive Policy: Why It Matters",
-        date: "26 June 2026",
-        location: "Hyderabad, India",
-        type: "Policy Dialogue",
-        category: "Research & Policy",
-        description:
-            "A discussion on incorporating gender perspectives into policy design, implementation, and evaluation."
-    },
-
-    {
-        id: 103,
-        title: "Research, Evidence & Social Change",
-        date: "14 May 2026",
-        location: "Online",
-        type: "Research Dialogue",
-        category: "Data & Research",
-        description:
-            "Researchers and practitioners came together to discuss the role of evidence-based research in creating meaningful social change."
-    },
-
-    {
-        id: 104,
-        title: "Women, Work & Economic Participation",
-        date: "22 April 2026",
-        location: "Mumbai, India",
-        type: "Roundtable",
-        category: "Gender & Work",
-        description:
-            "A roundtable examining women's participation in the workforce and the structural factors influencing economic opportunities."
-    }
-];
+let events = [];
+let pastEvents = [];
 
 
 /* =========================================================
@@ -178,10 +42,7 @@ const eventFilters =
 ========================================================= */
 
 function handleHeaderScroll() {
-
-    if (!siteHeader) {
-        return;
-    }
+    if (!siteHeader) return;
 
     if (window.scrollY > 30) {
         siteHeader.classList.add("scrolled");
@@ -191,7 +52,6 @@ function handleHeaderScroll() {
 }
 
 window.addEventListener("scroll", handleHeaderScroll);
-
 handleHeaderScroll();
 
 
@@ -200,11 +60,8 @@ handleHeaderScroll();
 ========================================================= */
 
 if (menuToggle && mainNav) {
-
     menuToggle.addEventListener("click", () => {
-
-        const isOpen =
-            menuToggle.classList.toggle("open");
+        const isOpen = menuToggle.classList.toggle("open");
 
         mainNav.classList.toggle("open", isOpen);
 
@@ -217,14 +74,10 @@ if (menuToggle && mainNav) {
             isOpen ? "hidden" : "";
     });
 
-
-    const navLinks =
-        mainNav.querySelectorAll("a");
+    const navLinks = mainNav.querySelectorAll("a");
 
     navLinks.forEach(link => {
-
         link.addEventListener("click", () => {
-
             menuToggle.classList.remove("open");
             mainNav.classList.remove("open");
 
@@ -235,9 +88,7 @@ if (menuToggle && mainNav) {
 
             document.body.style.overflow = "";
         });
-
     });
-
 }
 
 
@@ -245,12 +96,23 @@ if (menuToggle && mainNav) {
    DATE HELPERS
 ========================================================= */
 
-function formatEventDate(dateString) {
+function parseEventDate(dateValue) {
+    if (!dateValue) return null;
 
-    const dateParts =
-        dateString.split(" ");
+    const parsed = new Date(dateValue);
 
-    if (dateParts.length < 3) {
+    if (Number.isNaN(parsed.getTime())) {
+        return null;
+    }
+
+    return parsed;
+}
+
+
+function formatEventDate(dateValue) {
+    const date = parseEventDate(dateValue);
+
+    if (!date) {
         return {
             day: "",
             month: "",
@@ -259,10 +121,180 @@ function formatEventDate(dateString) {
     }
 
     return {
-        day: dateParts[0],
-        month: dateParts[1].replace(",", ""),
-        year: dateParts[2]
+        day: String(date.getDate()),
+        month: date.toLocaleDateString("en-GB", {
+            month: "short"
+        }),
+        year: String(date.getFullYear())
     };
+}
+
+
+function formatFullEventDate(dateValue) {
+    const date = parseEventDate(dateValue);
+
+    if (!date) {
+        return "Date to be announced";
+    }
+
+    return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+
+function formatEventTime(dateValue) {
+    const date = parseEventDate(dateValue);
+
+    if (!date || !dateValue.includes("T")) {
+        return "";
+    }
+
+    return date.toLocaleTimeString("en-IN", {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]
+    );
+}
+
+
+/* =========================================================
+   NORMALISE BACKEND EVENT DATA
+========================================================= */
+
+function normaliseEvent(record) {
+    const rawDate = record.event_date || "";
+    const parsedDate = parseEventDate(rawDate);
+
+    return {
+        id: record.id,
+        title: record.title || "Untitled Event",
+        date: formatFullEventDate(rawDate),
+        rawDate: rawDate,
+        parsedDate: parsedDate,
+        time: formatEventTime(rawDate),
+        location: record.location || "Location to be announced",
+        type: "OGL Event",
+        category: "all",
+        description: record.description || "",
+        eventLink: record.event_link || "",
+        imageUrl: record.image_access_url || record.image_url || ""
+    };
+}
+
+
+/* =========================================================
+   FEATURED EVENT
+========================================================= */
+
+
+function renderFeaturedEvent(event) {
+    const featuredSection = document.getElementById("featuredSection");
+    const featured = document.querySelector(".featured-event");
+
+    if (!featuredSection || !featured) return;
+
+    // Hide Featured Event when there are no upcoming events
+    if (!event) {
+        featuredSection.style.display = "none";
+        return;
+    }
+
+    // Show Featured Event
+    featuredSection.style.display = "";
+
+    const dateParts = formatEventDate(event.rawDate);
+
+    const dateLabel = featured.querySelector(".date-label");
+    const dateNumber = featured.querySelector(".featured-date strong");
+    const dateYear = featured.querySelector(".date-year");
+    const eventType = featured.querySelector(".event-type");
+    const title = featured.querySelector(".featured-content h2");
+    const description = featured.querySelector(".featured-content > p");
+    const metaItems = featured.querySelectorAll(".event-meta > span");
+    const button = featured.querySelector(".event-button");
+    const featuredVisual = featured.querySelector(".featured-visual");
+
+    // Display uploaded event poster
+    if (featuredVisual) {
+        if (event.imageUrl) {
+            featuredVisual.innerHTML = `
+                <img
+                    class="featured-event-image"
+                    src="${escapeHTML(event.imageUrl)}"
+                    alt="${escapeHTML(event.title)}"
+                >
+            `;
+        }
+    }
+
+    // Update date
+    if (dateLabel) {
+        dateLabel.textContent = dateParts.month.toUpperCase();
+    }
+
+    if (dateNumber) {
+        dateNumber.textContent = dateParts.day;
+    }
+
+    if (dateYear) {
+        dateYear.textContent = dateParts.year;
+    }
+
+    // Update event details
+    if (eventType) {
+        eventType.textContent = "OGL EVENT";
+    }
+
+    if (title) {
+        title.textContent = event.title;
+    }
+
+    if (description) {
+        description.textContent = event.description;
+    }
+
+    // Update location
+    if (metaItems[0]) {
+        const locationText = metaItems[0].lastChild;
+
+        if (locationText) {
+            locationText.textContent = ` ${event.location}`;
+        }
+    }
+
+    // Keep event time hidden
+    if (metaItems[1]) {
+        metaItems[1].style.display = "none";
+    }
+
+    // Update Learn More link
+    if (button) {
+        if (event.eventLink) {
+            button.href = event.eventLink;
+            button.target = "_blank";
+            button.rel = "noopener noreferrer";
+        } else {
+            button.href = "#upcomingEvents";
+            button.removeAttribute("target");
+            button.removeAttribute("rel");
+        }
+    }
 }
 
 
@@ -271,56 +303,77 @@ function formatEventDate(dateString) {
 ========================================================= */
 
 function createEventCard(event) {
+    const card = document.createElement("article");
 
-    const card =
-        document.createElement("article");
+    card.className = "event-card card-visible";
+    card.dataset.category = event.category;
 
-    card.className =
-        "event-card card-visible";
+    const dateParts = formatEventDate(event.rawDate);
 
-    card.dataset.category =
-        event.category;
-
-    card.innerHTML = `
-
-        <div class="card-top">
-
-            <span class="card-date">
-                ${formatEventDate(event.date).day}
-                ${formatEventDate(event.date).month}
-            </span>
-
-            <span class="card-category">
-                ${event.category}
-            </span>
-
+   card.innerHTML = `
+    ${event.imageUrl ? `
+        <div class="event-card-image">
+            <img
+                src="${escapeHTML(event.imageUrl)}"
+                alt="${escapeHTML(event.title)}"
+                loading="lazy"
+                onerror="this.parentElement.style.display='none';"
+            >
         </div>
+    ` : ""}
 
+    <div class="card-top">
+        <span class="card-date">
+            ${escapeHTML(dateParts.day)}
+            ${escapeHTML(dateParts.month)}
+        </span>
 
-        <h3>
-            ${event.title}
-        </h3>
+        <span class="card-category">
+            OGL Event
+        </span>
+    </div>
 
+    <h3>${escapeHTML(event.title)}</h3>
 
-        <p>
-            ${event.description}
-        </p>
+    <p>${escapeHTML(event.description)}</p>
 
+    <div class="card-footer">
+        <span class="card-location">
+            ${escapeHTML(event.location)}
+            
+        </span>
 
-        <div class="card-footer">
+        <span class="card-arrow">&rarr;</span>
+    </div>
+`;
 
-            <span class="card-location">
-                ${event.location}
-                &nbsp; · &nbsp;
-                ${event.time}
-            </span>
+    if (event.eventLink) {
+        card.tabIndex = 0;
+        card.setAttribute("role", "link");
 
-            <span class="card-arrow">
-                →
-            </span>
+        card.addEventListener("click", () => {
+            window.open(
+                event.eventLink,
+                "_blank",
+                "noopener,noreferrer"
+            );
+        });
 
-        </div>
-    `;
+        card.addEventListener("keydown", eventKey => {
+            if (
+                eventKey.key === "Enter" ||
+                eventKey.key === " "
+            ) {
+                eventKey.preventDefault();
+
+                window.open(
+                    event.eventLink,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            }
+        });
+    }
 
     return card;
 }
@@ -331,23 +384,15 @@ function createEventCard(event) {
 ========================================================= */
 
 function renderUpcomingEvents(filter = "all") {
-
-    if (!upcomingEventsContainer) {
-        return;
-    }
+    if (!upcomingEventsContainer) return;
 
     upcomingEventsContainer.innerHTML = "";
 
-    const filteredEvents =
-        filter === "all"
-            ? events
-            : events.filter(
-                event => event.category === filter
-            );
-
+    const filteredEvents = filter === "all"
+        ? events
+        : events.filter(event => event.category === filter);
 
     if (filteredEvents.length === 0) {
-
         upcomingEventsContainer.innerHTML = `
             <div class="no-events">
                 No events found in this category.
@@ -357,17 +402,12 @@ function renderUpcomingEvents(filter = "all") {
         return;
     }
 
-
     filteredEvents.forEach((event, index) => {
+        const card = createEventCard(event);
 
-        const card =
-            createEventCard(event);
-
-        card.style.animationDelay =
-            `${index * 0.07}s`;
+        card.style.animationDelay = `${index * 0.07}s`;
 
         upcomingEventsContainer.appendChild(card);
-
     });
 }
 
@@ -377,42 +417,23 @@ function renderUpcomingEvents(filter = "all") {
 ========================================================= */
 
 function createPastEvent(event) {
-
-    const item =
-        document.createElement("article");
+    const item = document.createElement("article");
 
     item.className = "past-event";
 
     item.innerHTML = `
-
         <div class="past-date">
-            ${event.date}
+            ${escapeHTML(event.date)}
         </div>
-
 
         <div class="past-content">
-
-            <h3>
-                ${event.title}
-            </h3>
-
-            <p>
-                ${event.description}
-            </p>
-
+            <h3>${escapeHTML(event.title)}</h3>
+            <p>${escapeHTML(event.description)}</p>
         </div>
 
-
         <div class="past-meta">
-
-            <span>
-                ${event.type}
-            </span>
-
-            <span>
-                ${event.location}
-            </span>
-
+            <span>OGL Event</span>
+            <span>${escapeHTML(event.location)}</span>
         </div>
     `;
 
@@ -425,19 +446,24 @@ function createPastEvent(event) {
 ========================================================= */
 
 function renderPastEvents() {
-
-    if (!pastEventsContainer) {
-        return;
-    }
+    if (!pastEventsContainer) return;
 
     pastEventsContainer.innerHTML = "";
 
-    pastEvents.forEach(event => {
+    if (pastEvents.length === 0) {
+        pastEventsContainer.innerHTML = `
+            <div class="no-events">
+                No past events to display.
+            </div>
+        `;
 
+        return;
+    }
+
+    pastEvents.forEach(event => {
         pastEventsContainer.appendChild(
             createPastEvent(event)
         );
-
     });
 }
 
@@ -447,32 +473,20 @@ function renderPastEvents() {
 ========================================================= */
 
 if (eventFilters) {
-
     const filterButtons =
-        eventFilters.querySelectorAll(
-            ".filter-button"
-        );
-
+        eventFilters.querySelectorAll(".filter-button");
 
     filterButtons.forEach(button => {
-
         button.addEventListener("click", () => {
-
             filterButtons.forEach(btn => {
                 btn.classList.remove("active");
             });
 
             button.classList.add("active");
 
-            const filter =
-                button.dataset.filter;
-
-            renderUpcomingEvents(filter);
-
+            renderUpcomingEvents(button.dataset.filter);
         });
-
     });
-
 }
 
 
@@ -481,12 +495,10 @@ if (eventFilters) {
 ========================================================= */
 
 function initializeRevealAnimations() {
-
     const revealElements =
         document.querySelectorAll(".reveal");
 
     if (!("IntersectionObserver" in window)) {
-
         revealElements.forEach(element => {
             element.classList.add("visible");
         });
@@ -494,34 +506,21 @@ function initializeRevealAnimations() {
         return;
     }
 
+    const observer = new IntersectionObserver(
+        (entries, observerInstance) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
 
-    const observer =
-        new IntersectionObserver(
-            (entries, observerInstance) => {
-
-                entries.forEach(entry => {
-
-                    if (entry.isIntersecting) {
-
-                        entry.target.classList.add(
-                            "visible"
-                        );
-
-                        observerInstance.unobserve(
-                            entry.target
-                        );
-
-                    }
-
-                });
-
-            },
-            {
-                threshold: 0.12,
-                rootMargin: "0px 0px -40px 0px"
-            }
-        );
-
+                    observerInstance.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            threshold: 0.12,
+            rootMargin: "0px 0px -40px 0px"
+        }
+    );
 
     revealElements.forEach(element => {
         observer.observe(element);
@@ -530,13 +529,93 @@ function initializeRevealAnimations() {
 
 
 /* =========================================================
+   LOAD EVENTS FROM FLASK
+========================================================= */
+
+async function loadEvents() {
+    if (upcomingEventsContainer) {
+        upcomingEventsContainer.innerHTML = `
+            <div class="no-events">Loading events...</div>
+        `;
+    }
+
+    try {
+        const response = await fetch(EVENTS_API_URL);
+
+        if (!response.ok) {
+            throw new Error(`Events API returned ${response.status}`);
+        }
+
+        const records = await response.json();
+
+        if (!Array.isArray(records)) {
+            throw new Error("The Events API did not return a list.");
+        }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const normalisedEvents = records
+            .map(normaliseEvent)
+            .filter(event => event.parsedDate)
+            .sort((a, b) => a.parsedDate - b.parsedDate);
+
+        events = normalisedEvents.filter(event => {
+            const eventDay = new Date(event.parsedDate);
+            eventDay.setHours(0, 0, 0, 0);
+
+            return eventDay >= today;
+        });
+
+        pastEvents = normalisedEvents
+            .filter(event => {
+                const eventDay = new Date(event.parsedDate);
+                eventDay.setHours(0, 0, 0, 0);
+
+                return eventDay < today;
+            })
+            .reverse();
+
+        renderFeaturedEvent(events[0] || null);
+        renderUpcomingEvents();
+        renderPastEvents();
+
+        if (events.length === 0 && pastEvents.length === 0) {
+            if (upcomingEventsContainer) {
+                upcomingEventsContainer.innerHTML = `
+                    <div class="no-events">
+                        No published events are available yet.
+                    </div>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error("Failed to load OGL events:", error);
+
+        if (upcomingEventsContainer) {
+            upcomingEventsContainer.innerHTML = `
+                <div class="no-events">
+                    Events could not be loaded. Please try again later.
+                </div>
+            `;
+        }
+
+        if (pastEventsContainer) {
+            pastEventsContainer.innerHTML = `
+                <div class="no-events">
+                    Past events could not be loaded.
+                </div>
+            `;
+        }
+    }
+}
+
+
+/* =========================================================
    INITIALIZE
 ========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-
-    renderUpcomingEvents();
-    renderPastEvents();
+document.addEventListener("DOMContentLoaded", async () => {
     initializeRevealAnimations();
-
+    await loadEvents();
 });

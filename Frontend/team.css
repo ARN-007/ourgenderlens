@@ -3542,3 +3542,297 @@ img {
     }
 
 }
+
+
+/* =========================================================
+   OGL TEAM PAGE — ENHANCED INTERACTIONS & TRANSITIONS
+   Add this section at the END of team.css
+========================================================= */
+
+/* Smooth transitions throughout the page */
+.team-card,
+.member-image,
+.image-placeholder,
+.image-placeholder span,
+.member-content h3,
+.member-link,
+.member-link span,
+.event-placeholder,
+.event-placeholder-date,
+.event-arrow,
+.primary-button,
+.button-arrow,
+.header-button,
+.logo-mark,
+.main-navigation a,
+.footer-column a {
+    transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.35s ease,
+        background-color 0.35s ease,
+        border-color 0.35s ease,
+        opacity 0.35s ease;
+}
+
+/* Subtle hero entrance animation */
+.hero-content {
+    animation: teamHeroEnter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.team-visual {
+    animation: teamVisualEnter 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.12s;
+}
+
+@keyframes teamHeroEnter {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes teamVisualEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Refined team-card hover effect */
+.team-card {
+    position: relative;
+    isolation: isolate;
+    will-change: transform;
+}
+
+.team-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color 0.4s ease;
+}
+
+.team-card:hover::after {
+    border-color: rgba(95, 76, 128, 0.2);
+}
+
+.team-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 24px 55px rgba(55, 40, 72, 0.12);
+}
+
+/* Portrait and image-placeholder movement */
+.member-image {
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.member-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.5s ease;
+}
+
+.team-card:hover .member-image img {
+    transform: scale(1.055);
+}
+
+.image-placeholder span {
+    transform: scale(1);
+}
+
+.team-card:hover .image-placeholder span {
+    transform: scale(1.06);
+    box-shadow: 0 14px 35px rgba(70, 54, 95, 0.12);
+}
+
+/* Member name responds gently to hover */
+.member-content h3 {
+    transition:
+        color 0.35s ease,
+        transform 0.35s ease;
+}
+
+.team-card:hover .member-content h3 {
+    color: var(--purple);
+    transform: translateX(2px);
+}
+
+/* Member links: clearer interactive feedback */
+.member-link {
+    width: fit-content;
+    position: relative;
+}
+
+.member-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+}
+
+.member-link:hover::after,
+.member-link:focus-visible::after {
+    transform: scaleX(1);
+}
+
+.member-link span {
+    display: inline-block;
+}
+
+.member-link:hover span {
+    transform: translateX(5px);
+}
+
+/* Events: smoother hover and date emphasis */
+.event-placeholder {
+    will-change: transform;
+}
+
+.event-placeholder:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(55, 40, 72, 0.1);
+}
+
+.event-placeholder:hover .event-placeholder-date {
+    transform: scale(1.05);
+    background: rgba(95, 76, 128, 0.12);
+}
+
+.event-placeholder:hover .event-arrow {
+    transform: translateX(5px);
+}
+
+/* Buttons: polished feedback */
+.primary-button .button-arrow {
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.35s ease;
+}
+
+.primary-button:hover .button-arrow {
+    transform: translateX(4px);
+}
+
+.header-button:active,
+.primary-button:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Logo interaction */
+.logo:hover .logo-mark {
+    transform: rotate(-8deg) scale(1.04);
+}
+
+/* Scroll reveal: smoother movement */
+.reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Keyboard accessibility */
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid rgba(95, 76, 128, 0.65);
+    outline-offset: 4px;
+    border-radius: 5px;
+}
+
+/* Avoid hover movement on touch-only devices */
+@media (hover: none) {
+    .team-card:hover,
+    .event-placeholder:hover {
+        transform: none;
+    }
+
+    .team-card:hover .member-image img {
+        transform: none;
+    }
+
+    .team-card:hover .image-placeholder span {
+        transform: none;
+    }
+}
+
+/* Mobile layout refinements */
+@media (max-width: 700px) {
+    .team-card {
+        border-radius: 22px;
+    }
+
+    .team-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .member-image img {
+        min-height: 270px;
+    }
+
+    .hero-content,
+    .team-visual {
+        animation-duration: 0.75s;
+    }
+}
+
+/* Respect the visitor's reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .hero-content,
+    .team-visual {
+        animation: none;
+    }
+
+    .team-card,
+    .member-image img,
+    .image-placeholder span,
+    .member-content h3,
+    .member-link,
+    .member-link span,
+    .event-placeholder,
+    .event-placeholder-date,
+    .event-arrow,
+    .primary-button,
+    .button-arrow,
+    .header-button,
+    .logo-mark,
+    .main-navigation a,
+    .footer-column a,
+    .reveal {
+        transition: none !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}

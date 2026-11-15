@@ -679,12 +679,45 @@
                 </p>
 
 
-                <div
-                    class="modal-body"
-                    id="modalBody"
-                >
-                    Resource content will appear here.
-                </div>
+              <div
+    class="modal-body"
+    id="modalBody"
+>
+    <p id="modalDescription">
+        Resource content will appear here.
+    </p>
+
+   
+<div id="flipbookViewer" class="flipbook-viewer" hidden>
+    <div id="flipbookLoading" class="flipbook-loading">
+        Preparing your document...
+    </div>
+
+    <div id="flipbookError" class="flipbook-error" hidden>
+        <p>Unable to display this document as a flipbook.</p>
+        <a id="flipbookOpenOriginal" href="#" target="_blank" rel="noopener noreferrer">
+            Open original PDF
+        </a>
+    </div>
+
+    <div id="flipbookStage" class="flipbook-stage" hidden>
+        <div id="flipbookPages" class="flipbook-pages"></div>
+    </div>
+
+    <div id="flipbookControls" class="flipbook-controls" hidden>
+        <button type="button" id="flipbookPrevious" aria-label="Previous page">
+            Previous
+        </button>
+
+        <span id="flipbookPageNumber">Page 1</span>
+
+        <button type="button" id="flipbookNext" aria-label="Next page">
+            Next
+        </button>
+    </div>
+</div>
+
+</div>
 
 
                 <div class="modal-footer">
@@ -718,7 +751,9 @@
 
 
 
-    <script src="resources.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+<script src="resources.js"></script>
 
 </body>
 

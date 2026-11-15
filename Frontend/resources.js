@@ -68,6 +68,102 @@ const modalAuthor =
 const modalBody =
     document.getElementById("modalBody");
 
+const modalContainer =
+    document.querySelector(".modal-container");
+
+const modalDescription =
+    document.getElementById("modalDescription");
+
+
+    /* =========================================================
+   FLIPBOOK ELEMENTS
+   ========================================================= */
+
+const flipbookViewer =
+    document.getElementById("flipbookViewer");
+
+const flipbookLoading =
+    document.getElementById("flipbookLoading");
+
+const flipbookError =
+    document.getElementById("flipbookError");
+
+const flipbookOpenOriginal =
+    document.getElementById("flipbookOpenOriginal");
+
+const flipbookStage =
+    document.getElementById("flipbookStage");
+
+const flipbookPages =
+    document.getElementById("flipbookPages");
+
+const flipbookControls =
+    document.getElementById("flipbookControls");
+
+const flipbookPrevious =
+    document.getElementById("flipbookPrevious");
+
+const flipbookNext =
+    document.getElementById("flipbookNext");
+
+const flipbookPageNumber =
+    document.getElementById("flipbookPageNumber");
+
+/* Track the active flipbook and loading request. */
+
+let activePageFlip = null;
+let flipbookRenderToken = 0;
+
+/* Configure the PDF.js worker. */
+
+if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+
+/* =========================================================
+   RESET FLIPBOOK VIEWER
+   ========================================================= */
+
+function resetFlipbookViewer() {
+    /* Invalidate any document that is still loading. */
+    flipbookRenderToken++;
+
+    /* Destroy the previous page-turn instance. */
+    if (activePageFlip) {
+        try {
+            activePageFlip.destroy();
+        } catch (error) {
+            console.warn(
+                "Could not destroy the previous flipbook:",
+                error
+            );
+        }
+
+        activePageFlip = null;
+    }
+
+    /* Clear the previous document's pages. */
+    flipbookPages.replaceChildren();
+
+    /* Reset the viewer's visibility. */
+    flipbookViewer.hidden = true;
+    flipbookLoading.hidden = false;
+    flipbookError.hidden = true;
+    flipbookStage.hidden = true;
+    flipbookControls.hidden = true;
+
+    /* Reset navigation controls. */
+    flipbookPageNumber.textContent = "Page 1";
+    flipbookPrevious.disabled = true;
+    flipbookNext.disabled = true;
+
+    /* Clear the fallback PDF link. */
+    flipbookOpenOriginal.removeAttribute("href");
+}
+
+
 const modalReadingTime =
     document.getElementById("modalReadingTime");
 
@@ -690,6 +786,219 @@ function renderResources() {
 
 
 /* =========================================================
+   LOAD PDF AS AN INTERACTIVE FLIPBOOK
+   ========================================================= */
+
+/* =========================================================
+   LOAD PDF IN A SIMPLE READING VIEWER
+   ========================================================= */
+
+async function loadFlipbook(fileAccessUrl) {
+    resetFlipbookViewer();
+
+    const currentToken = flipbookRenderToken;
+
+    flipbookViewer.hidden = false;
+    flipbookLoading.hidden = false;
+    flipbookLoading.textContent = "Loading document...";
+    flipbookError.hidden = true;
+    flipbookStage.hidden = true;
+    flipbookControls.hidden = true;
+
+    try {
+        if (!window.pdfjsLib) {
+            throw new Error("The PDF viewer library did not load.");
+        }
+
+        if (!fileAccessUrl) {
+            throw new Error("The document URL is missing.");
+        }
+
+        const loadingTask = pdfjsLib.getDocument({
+            url: fileAccessUrl
+        });
+
+        const pdf = await loadingTask.promise;
+
+        if (currentToken !== flipbookRenderToken) {
+            return;
+        }
+
+        if (pdf.numPages < 1) {
+            throw new Error("This PDF contains no pages.");
+        }
+
+        /*
+         * Use a normal scrollable page layout
+         * instead of the animated flipbook.
+         */
+
+        flipbookStage.hidden = false;
+        flipbookStage.classList.add("simple-pdf-reader");
+        flipbookPages.replaceChildren();
+
+        for (
+            let pageNumber = 1;
+            pageNumber <= pdf.numPages;
+            pageNumber++
+        ) {
+            if (currentToken !== flipbookRenderToken) {
+                return;
+            }
+
+            flipbookLoading.textContent =
+                `Loading page ${pageNumber} of ${pdf.numPages}...`;
+
+            const pdfPage = await pdf.getPage(pageNumber);
+
+            if (currentToken !== flipbookRenderToken) {
+                return;
+            }
+
+            const originalViewport = pdfPage.getViewport({
+                scale: 1
+            });
+
+            const availableWidth = Math.max(
+                280,
+                Math.min(
+                    flipbookStage.clientWidth - 32,
+                    1000
+                )
+            );
+
+            const scale = Math.min(
+                availableWidth / originalViewport.width,
+                1.5
+            );
+
+            const viewport = pdfPage.getViewport({
+                scale
+            });
+
+            const pageContainer = document.createElement("div");
+
+            pageContainer.className = "simple-pdf-page";
+
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+
+            if (!context) {
+                throw new Error("Could not render this PDF page.");
+            }
+
+            /*
+             * Render at a higher pixel density
+             * for sharper text on modern displays.
+             */
+
+            const pixelRatio = Math.min(
+                window.devicePixelRatio || 1,
+                2
+            );
+
+            canvas.width = Math.ceil(
+                viewport.width * pixelRatio
+            );
+
+            canvas.height = Math.ceil(
+                viewport.height * pixelRatio
+            );
+
+            canvas.style.width = `${viewport.width}px`;
+            canvas.style.height = `${viewport.height}px`;
+
+            canvas.setAttribute(
+                "aria-label",
+                `Document page ${pageNumber}`
+            );
+
+            pageContainer.appendChild(canvas);
+            flipbookPages.appendChild(pageContainer);
+
+            await pdfPage.render({
+                canvasContext: context,
+                viewport,
+                transform: pixelRatio !== 1
+                    ? [
+                        pixelRatio, 0,
+                        0, pixelRatio,
+                        0, 0
+                    ]
+                    : null
+            }).promise;
+        }
+
+        if (currentToken !== flipbookRenderToken) {
+            return;
+        }
+
+        flipbookLoading.hidden = true;
+        flipbookStage.hidden = false;
+
+        /*
+         * Hide page-turn navigation.
+         * The reader uses normal scrolling.
+         */
+
+        flipbookControls.hidden = true;
+
+        /*
+         * Do not expose a direct link to the original PDF.
+         */
+
+        flipbookOpenOriginal.removeAttribute("href");
+
+    } catch (error) {
+        if (currentToken !== flipbookRenderToken) {
+            return;
+        }
+
+        console.error("PDF reader loading failed:", error);
+
+        flipbookPages.replaceChildren();
+
+        flipbookLoading.hidden = true;
+        flipbookStage.hidden = true;
+        flipbookControls.hidden = true;
+        flipbookError.hidden = false;
+        flipbookViewer.hidden = false;
+
+        /*
+         * Keep the original document link unavailable.
+         */
+
+        flipbookOpenOriginal.removeAttribute("href");
+    }
+}
+
+
+/* =========================================================
+   RESOURCE CARD CLICK
+   ========================================================= */
+
+resourceGrid.addEventListener(
+    "click",
+    (event) => {
+
+        const button = event.target.closest(
+            ".card-link"
+        );
+
+        if (!button) {
+            return;
+        }
+
+        const resourceId =
+            button.dataset.resourceId;
+
+        openResource(resourceId);
+
+    }
+);
+
+
+/* =========================================================
    FILTER BUTTONS
    ========================================================= */
 
@@ -883,9 +1192,17 @@ function openResource(resourceId) {
         "OGL Research Team";
 
 
-    modalBody.textContent =
-        resource.description ||
-        "No description available.";
+ modalDescription.textContent =
+    resource.description ||
+    "No description available.";
+
+modalDescription.hidden = false;
+
+resetFlipbookViewer();
+
+modalContainer.classList.remove(
+    "pdf-viewer-active"
+);
 
 
     modalReadingTime.textContent =
@@ -963,47 +1280,47 @@ function openResource(resourceId) {
 }
 
 
+
 /* =========================================================
    RESOURCE CARD CLICK
    ========================================================= */
 
-document.addEventListener(
+modalAction.addEventListener(
     "click",
-    event => {
-
-        const button =
-            event.target.closest(
-                "[data-resource-id]"
-            );
-
-
-        if (!button) {
-
-            return;
-
-        }
-
-
+    async () => {
         const resourceId =
-            button.dataset.resourceId;
+            modalAction.dataset.resourceId;
 
-
-        /*
-         * Don't trigger this handler
-         * for the modal action button.
-         */
-
-        if (
-            resourceId &&
-            button !== modalAction
-        ) {
-
-            openResource(
-                resourceId
+        const resource =
+            resources.find(
+                item =>
+                    String(item.id) ===
+                    String(resourceId)
             );
 
+        if (!resource) {
+            return;
         }
 
+        const fileAccessUrl =
+            resource.fileAccessUrl;
+
+        if (!fileAccessUrl) {
+            alert(
+                "The full resource document has not been uploaded yet."
+            );
+            return;
+        }
+
+        modalDescription.hidden = true;
+
+        modalContainer.classList.add(
+            "pdf-viewer-active"
+        );
+
+        modalAction.hidden = true;
+
+        await loadFlipbook(fileAccessUrl);
     }
 );
 
@@ -1044,15 +1361,26 @@ function closeResourceModal() {
         "active"
     );
 
-
     resourceModal.setAttribute(
         "aria-hidden",
         "true"
     );
 
+    document.body.style.overflow = "";
 
-    document.body.style.overflow =
-        "";
+    // Reset the flipbook and cancel pending rendering.
+    resetFlipbookViewer();
+
+    // Restore the resource description.
+    modalDescription.hidden = false;
+
+    // Restore the normal modal layout.
+    modalContainer.classList.remove(
+        "pdf-viewer-active"
+    );
+
+    // Show the action button again.
+    modalAction.hidden = false;
 
 }
 
@@ -1095,68 +1423,6 @@ document.addEventListener(
             closeResourceModal();
 
         }
-
-    }
-);
-
-
-/* =========================================================
-   MODAL ACTION
-   ========================================================= */
-
-modalAction.addEventListener(
-    "click",
-    () => {
-
-        const resourceId =
-            modalAction.dataset.resourceId;
-
-
-        const resource =
-            resources.find(
-                item =>
-                    String(item.id) ===
-                    String(resourceId)
-            );
-
-
-        if (!resource) {
-
-            return;
-
-        }
-
-
-        /*
-         * IMPORTANT
-         *
-         * file_url is only the private
-         * Supabase Storage path.
-         *
-         * fileAccessUrl is the temporary
-         * signed URL generated by Flask.
-         */
-
-        const fileAccessUrl =
-            resource.fileAccessUrl;
-
-
-        if (fileAccessUrl) {
-
-            window.open(
-                fileAccessUrl,
-                "_blank",
-                "noopener,noreferrer"
-            );
-
-            return;
-
-        }
-
-
-        alert(
-            "The full resource document has not been uploaded yet."
-        );
 
     }
 );

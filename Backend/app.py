@@ -1,5 +1,7 @@
-from flask import Flask, jsonify, request
+
+from flask import Flask, jsonify, request, session
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 from supabase import create_client
 from dotenv import load_dotenv
 from werkzeug.utils import secure_filename
@@ -19,18 +21,58 @@ load_dotenv()
 # FLASK APP
 # =========================================================
 
+
 app = Flask(__name__)
+
+# Secret used to sign Flask session cookies.
+# Set a different, strong value in your local .env
+# and Render environment variables.
+app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY")
+
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError(
+        "FLASK_SECRET_KEY is missing from environment variables."
+    )
+
+
+# Session cookie security.
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+
+# Local development uses HTTP; production uses HTTPS.
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+)
+
+app.config["SESSION_COOKIE_SAMESITE"] = (
+    os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
+)
+
+app.config["PERMANENT_SESSION_LIFETIME"] = 3600
+
+
+# Render runs behind a reverse proxy.
+app.wsgi_app = ProxyFix(
+    app.wsgi_app,
+    x_for=1,
+    x_proto=1
+)
+
 
 
 # =========================================================
 # CORS
 # =========================================================
 
+
 CORS(
     app,
     resources={
         r"/api/*": {
-            "origins": "*",
+            "origins":  [
+    "https://ourgenderlens.onrender.com",
+    "http://127.0.0.1:5500",
+    "http://localhost:5500"
+],
             "allow_headers": [
                 "Content-Type"
             ],
@@ -42,7 +84,8 @@ CORS(
                 "OPTIONS"
             ]
         }
-    }
+    },
+    supports_credentials=True
 )
 
 
@@ -69,6 +112,20 @@ if not SUPABASE_KEY:
 supabase = create_client(
     SUPABASE_URL,
     SUPABASE_KEY
+)
+
+
+from content_routes import register_content_routes
+from admin_auth import admin_auth_bp, admin_required
+
+app.register_blueprint(
+    register_content_routes(supabase),
+    url_prefix="/api"
+)
+
+app.register_blueprint(
+    admin_auth_bp,
+    url_prefix="/api"
 )
 
 
@@ -226,6 +283,7 @@ def get_resources():
     "/api/resources",
     methods=["POST"]
 )
+@admin_required
 def create_resource():
 
     try:
@@ -375,6 +433,7 @@ def create_resource():
     "/api/resources/upload",
     methods=["POST"]
 )
+@admin_required
 def upload_resource():
 
     try:
@@ -553,6 +612,7 @@ def upload_resource():
     "/api/resources/<resource_id>",
     methods=["PUT"]
 )
+@admin_required
 def update_resource(resource_id):
 
     try:
@@ -710,6 +770,7 @@ def update_resource(resource_id):
     "/api/resources/<resource_id>",
     methods=["DELETE"]
 )
+@admin_required
 def delete_resource(resource_id):
 
     try:

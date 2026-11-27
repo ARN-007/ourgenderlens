@@ -9,8 +9,7 @@
    ========================================================= */
 
 const API_URL =
-    "https://ourgenderlens.onrender.com/api/resources";
-
+    "http://127.0.0.1:5000/api/resources";
 
 /* =========================================================
    RESOURCE DATA

@@ -40,11 +40,11 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 
 # Local development uses HTTP; production uses HTTPS.
 app.config["SESSION_COOKIE_SECURE"] = (
-    os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    os.getenv("SESSION_COOKIE_SECURE", "true").lower() == "true"
 )
 
 app.config["SESSION_COOKIE_SAMESITE"] = (
-    os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
+    os.getenv("SESSION_COOKIE_SAMESITE", "none").lower()
 )
 
 app.config["PERMANENT_SESSION_LIFETIME"] = 3600
@@ -63,16 +63,19 @@ app.wsgi_app = ProxyFix(
 # CORS
 # =========================================================
 
+# =========================================================
+# CORS
+# =========================================================
 
 CORS(
     app,
     resources={
         r"/api/*": {
-            "origins":  [
-    "https://ourgenderlens.onrender.com",
-    "http://127.0.0.1:5500",
-    "http://localhost:5500"
-],
+            "origins": [
+                "https://ourgenderlens.pages.dev/",
+                "http://127.0.0.1:5500",
+                "http://localhost:5500"
+            ],
             "allow_headers": [
                 "Content-Type"
             ],
@@ -87,7 +90,6 @@ CORS(
     },
     supports_credentials=True
 )
-
 
 # =========================================================
 # SUPABASE CONFIGURATION

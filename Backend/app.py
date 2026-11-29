@@ -72,7 +72,7 @@ CORS(
     resources={
         r"/api/*": {
             "origins": [
-                "https://ourgenderlens.pages.dev/",
+                "https://ourgenderlens.pages.dev",
                 "http://127.0.0.1:5500",
                 "http://localhost:5500"
             ],

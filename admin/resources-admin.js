@@ -7,10 +7,9 @@
    ========================================================= */
 
 const API_BASE_URL =
-    window.location.hostname === "127.0.0.1" ||
-    window.location.hostname === "localhost"
+    window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
         ? "http://127.0.0.1:5000/api"
-        : "https://ourgenderlens.onrender.com/api";
+        : "https://ishhki-foundation-backend.onrender.com/api";
 const RESOURCES_API = `${API_BASE_URL}/resources`;
 const UPLOAD_API = `${RESOURCES_API}/upload`;
 

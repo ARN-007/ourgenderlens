@@ -28,6 +28,15 @@ const resourceGrid =
 const resourceSearch =
     document.getElementById("resourceSearch");
 
+const authorFilter =
+    document.getElementById("authorFilter");
+
+const dateFromFilter =
+    document.getElementById("dateFromFilter");
+
+const dateToFilter =
+    document.getElementById("dateToFilter");
+
 const clearSearch =
     document.getElementById("clearSearch");
 
@@ -96,6 +105,31 @@ const flipbookStage =
 const flipbookPages =
     document.getElementById("flipbookPages");
 
+
+/* PDF READER TOOLBAR ELEMENTS */
+
+const pdfToolbar =
+    document.getElementById("pdfToolbar");
+
+const pdfZoomOut =
+    document.getElementById("pdfZoomOut");
+
+const pdfZoomIn =
+    document.getElementById("pdfZoomIn");
+
+const pdfZoomLevel =
+    document.getElementById("pdfZoomLevel");
+
+const pdfFitWidth =
+    document.getElementById("pdfFitWidth");
+
+const pdfPageCounter =
+    document.getElementById("pdfPageCounter");
+
+const pdfFullscreen =
+    document.getElementById("pdfFullscreen");
+
+
 const flipbookControls =
     document.getElementById("flipbookControls");
 
@@ -112,6 +146,15 @@ const flipbookPageNumber =
 
 let activePageFlip = null;
 let flipbookRenderToken = 0;
+
+
+/* PDF READER SETTINGS */
+
+let pdfZoom = 1;
+let pdfTotalPages = 0;
+let pdfCurrentPage = 1;
+let pdfPageRenderData = [];
+let activePdfDocument = null;
 
 /* Configure the PDF.js worker. */
 
@@ -162,6 +205,258 @@ function resetFlipbookViewer() {
     flipbookOpenOriginal.removeAttribute("href");
 }
 
+
+/* =========================================================
+   RENDER PDF PAGE AT CURRENT ZOOM
+   ========================================================= */
+
+
+/* =========================================================
+   RENDER PDF PAGE AT CURRENT ZOOM
+   ========================================================= */
+
+async function renderPdfPage(pageData) {
+
+    const viewport = pageData.pdfPage.getViewport({
+        scale: pageData.baseScale * pdfZoom
+    });
+
+    const canvas = pageData.canvas;
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+        throw new Error("Could not render this PDF page.");
+    }
+
+    const pixelRatio = Math.min(
+        window.devicePixelRatio || 1,
+        2
+    );
+
+    if (pageData.renderTask) {
+
+        const previousRenderTask = pageData.renderTask;
+
+        previousRenderTask.cancel();
+
+        try {
+            await previousRenderTask.promise;
+        } catch (error) {
+
+            if (
+                error.name !== "RenderingCancelledException"
+            ) {
+                throw error;
+            }
+
+        }
+
+        if (pageData.renderTask === previousRenderTask) {
+            pageData.renderTask = null;
+        }
+
+    }
+
+    canvas.width = Math.ceil(
+        viewport.width * pixelRatio
+    );
+
+    canvas.height = Math.ceil(
+        viewport.height * pixelRatio
+    );
+
+    canvas.style.width = `${viewport.width}px`;
+    canvas.style.height = `${viewport.height}px`;
+
+    const renderTask = pageData.pdfPage.render({
+        canvasContext: context,
+        viewport,
+        transform: pixelRatio !== 1
+            ? [
+                pixelRatio, 0,
+                0, pixelRatio,
+                0, 0
+            ]
+            : null
+    });
+
+    pageData.renderTask = renderTask;
+
+    try {
+
+        await renderTask.promise;
+
+    } catch (error) {
+
+        if (error.name !== "RenderingCancelledException") {
+            throw error;
+        }
+
+    } finally {
+
+        if (pageData.renderTask === renderTask) {
+            pageData.renderTask = null;
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   UPDATE PDF ZOOM
+   ========================================================= */
+
+async function updatePdfZoom(nextZoom) {
+
+    if (!pdfPageRenderData.length) {
+        return;
+    }
+
+    pdfZoom = Math.max(
+        0.5,
+        Math.min(2.5, nextZoom)
+    );
+
+    pdfZoomLevel.textContent =
+        `${Math.round(pdfZoom * 100)}%`;
+
+    pdfZoomOut.disabled = true;
+    pdfZoomIn.disabled = true;
+
+    try {
+
+        for (const pageData of pdfPageRenderData) {
+            await renderPdfPage(pageData);
+        }
+
+    } finally {
+
+        pdfZoomOut.disabled = pdfZoom <= 0.5;
+        pdfZoomIn.disabled = pdfZoom >= 2.5;
+
+    }
+
+}
+
+
+/* =========================================================
+   ZOOM BUTTON CONTROLS
+   ========================================================= */
+
+pdfZoomIn.addEventListener("click", () => {
+    updatePdfZoom(pdfZoom + 0.1);
+});
+
+pdfZoomOut.addEventListener("click", () => {
+    updatePdfZoom(pdfZoom - 0.1);
+});
+
+
+/* Fit PDF pages to the available reader width. */
+
+pdfFitWidth.addEventListener("click", () => {
+
+    if (!pdfPageRenderData.length) {
+        return;
+    }
+
+    const availableWidth = Math.max(
+        280,
+        flipbookStage.clientWidth - 32
+    );
+
+    let fitZoom = Infinity;
+
+    pdfPageRenderData.forEach(pageData => {
+
+        const originalWidth =
+            pageData.pdfPage.getViewport({
+                scale: 1
+            }).width;
+
+        const requiredZoom =
+            availableWidth /
+            (originalWidth * pageData.baseScale);
+
+        fitZoom = Math.min(
+            fitZoom,
+            requiredZoom
+        );
+
+    });
+
+    updatePdfZoom(fitZoom);
+
+});
+
+
+/* =========================================================
+   PDF FULLSCREEN CONTROL
+   ========================================================= */
+
+pdfFullscreen.addEventListener("click", async () => {
+
+    try {
+
+        if (document.fullscreenElement) {
+
+            await document.exitFullscreen();
+
+        } else {
+
+            await modalContainer.requestFullscreen();
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Fullscreen mode could not be activated:",
+            error
+        );
+
+    }
+
+});
+
+/* Update the fullscreen button and handle fullscreen exit animation. */
+
+let wasPdfFullscreen = false;
+
+document.addEventListener("fullscreenchange", () => {
+
+    const isFullscreen =
+        document.fullscreenElement === modalContainer;
+
+    if (isFullscreen) {
+
+        modalContainer.classList.remove("pdf-fullscreen-exit");
+
+    } else if (wasPdfFullscreen) {
+
+        modalContainer.classList.add("pdf-fullscreen-exit");
+
+        window.setTimeout(() => {
+            modalContainer.classList.remove("pdf-fullscreen-exit");
+        }, 380);
+
+    }
+
+    wasPdfFullscreen = isFullscreen;
+
+    pdfFullscreen.textContent =
+        isFullscreen ? "Exit fullscreen" : "Fullscreen";
+
+    pdfFullscreen.title =
+        isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
+
+    pdfFullscreen.setAttribute(
+        "aria-label",
+        isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+    );
+
+});
 
 const modalReadingTime =
     document.getElementById("modalReadingTime");
@@ -222,6 +517,12 @@ let currentFilter = "all";
 
 let currentSearch = "";
 
+let currentAuthor = "";
+
+let currentDateFrom = "";
+
+let currentDateTo = "";
+
 let featuredResourceData = null;
 
 
@@ -253,22 +554,14 @@ function getCategoryLabel(type) {
 function formatDate(dateString) {
 
     if (!dateString) {
-
         return "";
-
     }
 
-
-    const date =
-        new Date(dateString);
-
+    const date = new Date(dateString);
 
     if (isNaN(date.getTime())) {
-
         return dateString;
-
     }
-
 
     return date.toLocaleDateString(
         "en-IN",
@@ -278,6 +571,32 @@ function formatDate(dateString) {
             year: "numeric"
         }
     );
+
+}
+
+
+function populateAuthorFilter() {
+
+    const authors = [
+        ...new Set(
+            resources
+                .map(resource => (resource.author || "").trim())
+                .filter(Boolean)
+        )
+    ].sort((a, b) => a.localeCompare(b));
+
+    authorFilter.innerHTML = '<option value="">All Authors</option>';
+
+    authors.forEach(author => {
+
+        const option = document.createElement("option");
+
+        option.value = author;
+        option.textContent = author;
+
+        authorFilter.appendChild(option);
+
+    });
 
 }
 
@@ -423,6 +742,7 @@ function updateFeaturedResource() {
    LOAD RESOURCES FROM BACKEND
    ========================================================= */
 
+
 async function loadResources() {
 
     try {
@@ -523,6 +843,13 @@ async function loadResources() {
             "Published resources loaded:",
             resources
         );
+
+
+        /*
+         * Populate author filter
+         */
+
+        populateAuthorFilter();
 
 
         /*
@@ -715,9 +1042,62 @@ function renderResources() {
                         .includes(searchText);
 
 
+                /*
+                 * Author filter
+                 */
+
+                const matchesAuthor =
+                    !currentAuthor ||
+                    (resource.author || "").trim() ===
+                        currentAuthor;
+
+
+                /*
+                 * Date filters
+                 */
+
+                const publicationDate =
+                    resource.publication_date
+                        ? new Date(resource.publication_date)
+                        : null;
+
+                const formattedPublicationDate =
+                    publicationDate &&
+                    !isNaN(publicationDate.getTime())
+                        ? [
+                            publicationDate.getFullYear(),
+                            String(publicationDate.getMonth() + 1).padStart(2, "0"),
+                            String(publicationDate.getDate()).padStart(2, "0")
+                        ].join("-")
+                        : "";
+
+
+                const matchesDateFrom =
+                    !currentDateFrom ||
+                    (
+                        formattedPublicationDate &&
+                        formattedPublicationDate >= currentDateFrom
+                    );
+
+
+                const matchesDateTo =
+                    !currentDateTo ||
+                    (
+                        formattedPublicationDate &&
+                        formattedPublicationDate <= currentDateTo
+                    );
+
+
+                /*
+                 * Combined filters
+                 */
+
                 return (
                     matchesCategory &&
-                    matchesSearch
+                    matchesSearch &&
+                    matchesAuthor &&
+                    matchesDateFrom &&
+                    matchesDateTo
                 );
 
             }
@@ -784,6 +1164,7 @@ function renderResources() {
 }
 
 
+
 /* =========================================================
    LOAD PDF AS AN INTERACTIVE FLIPBOOK
    ========================================================= */
@@ -826,6 +1207,14 @@ async function loadFlipbook(fileAccessUrl) {
         if (pdf.numPages < 1) {
             throw new Error("This PDF contains no pages.");
         }
+
+        /* Initialise PDF reader settings. */
+
+activePdfDocument = pdf;
+pdfTotalPages = pdf.numPages;
+pdfCurrentPage = 1;
+pdfZoom = 1;
+pdfPageRenderData = [];
 
         /*
          * Use a normal scrollable page layout
@@ -915,25 +1304,42 @@ async function loadFlipbook(fileAccessUrl) {
             pageContainer.appendChild(canvas);
             flipbookPages.appendChild(pageContainer);
 
-            await pdfPage.render({
-                canvasContext: context,
-                viewport,
-                transform: pixelRatio !== 1
-                    ? [
-                        pixelRatio, 0,
-                        0, pixelRatio,
-                        0, 0
-                    ]
-                    : null
-            }).promise;
+           /*
+ * Store page information for zooming
+ * and render the page using the helper.
+ */
+
+const pageData = {
+    pdfPage,
+    canvas,
+    container: pageContainer,
+    pageNumber,
+    baseScale: scale,
+    renderTask: null
+};
+
+pdfPageRenderData.push(pageData);
+
+await renderPdfPage(pageData);
         }
 
         if (currentToken !== flipbookRenderToken) {
             return;
         }
+flipbookLoading.hidden = true;
+flipbookStage.hidden = false;
 
-        flipbookLoading.hidden = true;
-        flipbookStage.hidden = false;
+/* Show and initialise the PDF reader toolbar. */
+
+pdfToolbar.hidden = false;
+
+pdfZoomLevel.textContent = "100%";
+
+pdfPageCounter.textContent =
+    `Page 1 of ${pdfTotalPages}`;
+
+pdfZoomOut.disabled = false;
+pdfZoomIn.disabled = false;
 
         /*
          * Hide page-turn navigation.
@@ -971,6 +1377,59 @@ async function loadFlipbook(fileAccessUrl) {
     }
 }
 
+/* =========================================================
+   TRACK CURRENT PDF PAGE WHILE SCROLLING
+   ========================================================= */
+
+function updatePdfPageCounter() {
+
+    if (!pdfPageRenderData.length) {
+        return;
+    }
+
+    const readerRect =
+        flipbookStage.getBoundingClientRect();
+
+    const readerMiddle =
+        readerRect.top + readerRect.height / 2;
+
+    let closestPage = pdfPageRenderData[0];
+    let smallestDistance = Infinity;
+
+    pdfPageRenderData.forEach(pageData => {
+
+        const pageRect =
+            pageData.container.getBoundingClientRect();
+
+        const pageMiddle =
+            pageRect.top + pageRect.height / 2;
+
+        const distance =
+            Math.abs(readerMiddle - pageMiddle);
+
+        if (distance < smallestDistance) {
+
+            smallestDistance = distance;
+            closestPage = pageData;
+
+        }
+
+    });
+
+    pdfCurrentPage = closestPage.pageNumber;
+
+    pdfPageCounter.textContent =
+        `Page ${pdfCurrentPage} of ${pdfTotalPages}`;
+
+}
+
+
+/* Update the counter when the reader is scrolled. */
+
+flipbookStage.addEventListener(
+    "scroll",
+    updatePdfPageCounter
+);
 
 /* =========================================================
    RESOURCE CARD CLICK
@@ -1049,6 +1508,7 @@ filterButtons.forEach(
    SEARCH
    ========================================================= */
 
+
 resourceSearch.addEventListener(
     "input",
     event => {
@@ -1062,6 +1522,54 @@ resourceSearch.addEventListener(
             currentSearch.length > 0
         );
 
+
+        renderResources();
+
+    }
+);
+
+
+/*
+ * Author filter
+ */
+
+authorFilter.addEventListener(
+    "change",
+    event => {
+
+        currentAuthor = event.target.value;
+
+        renderResources();
+
+    }
+);
+
+
+/*
+ * From Date filter
+ */
+
+dateFromFilter.addEventListener(
+    "change",
+    event => {
+
+        currentDateFrom = event.target.value;
+
+        renderResources();
+
+    }
+);
+
+
+/*
+ * To Date filter
+ */
+
+dateToFilter.addEventListener(
+    "change",
+    event => {
+
+        currentDateTo = event.target.value;
 
         renderResources();
 
@@ -1102,20 +1610,25 @@ clearSearch.addEventListener(
    RESET FILTERS
    ========================================================= */
 
+
 resetFilters.addEventListener(
     "click",
     () => {
 
-        currentFilter =
-            "all";
+       currentAuthor = "";
 
-        currentSearch =
-            "";
+currentDateFrom = "";
+
+currentDateTo = "";
 
 
-        resourceSearch.value =
-            "";
+resourceSearch.value = "";
 
+authorFilter.value = "";
+
+dateFromFilter.value = "";
+
+dateToFilter.value = "";
 
         clearSearch.classList.remove(
             "visible"

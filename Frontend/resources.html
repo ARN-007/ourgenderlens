@@ -348,6 +348,37 @@
 
                 </div>
 
+                                <!-- Author and Date Filters -->
+
+                <div class="resource-advanced-filters reveal">
+
+                    <div class="filter-group">
+                        <label for="authorFilter">Filter by Author</label>
+
+                        <select id="authorFilter">
+                            <option value="">All Authors</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="dateFromFilter">From Date</label>
+
+                        <input
+                            type="date"
+                            id="dateFromFilter"
+                        >
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="dateToFilter">To Date</label>
+
+                        <input
+                            type="date"
+                            id="dateToFilter"
+                        >
+                    </div>
+
+                </div>
 
 
                 <!-- Results information -->
@@ -699,6 +730,61 @@
             Open original PDF
         </a>
     </div>
+
+
+<!-- PDF READER TOOLBAR -->
+<div id="pdfToolbar" class="pdf-toolbar" hidden>
+
+    <div class="pdf-toolbar-group">
+
+        <button
+            type="button"
+            id="pdfZoomOut"
+            aria-label="Zoom out"
+            title="Zoom out"
+        >
+            −
+        </button>
+
+        <span id="pdfZoomLevel">100%</span>
+
+        <button
+            type="button"
+            id="pdfZoomIn"
+            aria-label="Zoom in"
+            title="Zoom in"
+        >
+            +
+        </button>
+
+        <button
+            type="button"
+            id="pdfFitWidth"
+            title="Fit to width"
+        >
+            Fit to width
+        </button>
+
+    </div>
+
+    <div class="pdf-toolbar-group">
+
+        <span id="pdfPageCounter">Page 1 of 1</span>
+
+        <button
+            type="button"
+            id="pdfFullscreen"
+            title="Enter fullscreen"
+            aria-label="Enter fullscreen"
+        >
+            Fullscreen
+        </button>
+
+    </div>
+
+</div>
+<!-- END PDF READER TOOLBAR -->
+
 
     <div id="flipbookStage" class="flipbook-stage" hidden>
         <div id="flipbookPages" class="flipbook-pages"></div>

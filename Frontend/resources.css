@@ -1840,86 +1840,167 @@ a {
 
 
 /* =========================================================
-   EMBEDDED PDF VIEWER
+   OGL PDF READER
+   Consolidated continuous-scroll layout
    ========================================================= */
 
+/* Full-screen reader layout */
+
+.resource-modal:has(.modal-container.pdf-viewer-active) {
+    padding: 0;
+}
+
+.resource-modal:has(.modal-container.pdf-viewer-active) .modal-overlay {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
 .modal-container.pdf-viewer-active {
-    width: min(100%, 1100px);
-    height: 90vh;
-    max-height: 90vh;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+
     display: flex;
     flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+
+    margin: 0;
     overflow: hidden;
+
+    border-radius: 0;
+    background: #ffffff;
+    box-shadow: none;
 }
+
+/* Reader header and content */
 
 .modal-container.pdf-viewer-active .modal-content {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    padding: 55px 30px 20px;
-}
 
-.modal-container.pdf-viewer-active .modal-body {
-    flex: 1;
-    min-height: 0;
-    margin-top: 20px;
-    overflow: hidden;
-}
-
-.pdf-viewer-frame {
-    display: block;
     width: 100%;
     height: 100%;
-    min-height: 300px;
-    border: 1px solid var(--border);
-    background: var(--off-white);
+    min-height: 0;
+
+    padding: 66px 20px 10px;
+    gap: 0;
+
+    overflow: hidden;
 }
 
-.modal-container.pdf-viewer-active .modal-footer {
+.modal-container.pdf-viewer-active .modal-meta {
     flex-shrink: 0;
-    margin-top: 15px;
-    padding-top: 15px;
+    margin-bottom: 6px;
+    font-size: 11px;
 }
 
-@media (max-width: 550px) {
-    .resource-modal {
-        padding: 10px;
-    }
+.modal-container.pdf-viewer-active .modal-content h2 {
+    flex-shrink: 0;
 
-    .modal-container.pdf-viewer-active {
-        width: 100%;
-        height: 94vh;
-        max-height: 94vh;
-    }
+    margin: 0 40px 5px 0;
 
-    .modal-container.pdf-viewer-active .modal-content {
-        padding: 55px 15px 15px;
-    }
-
-    .modal-container.pdf-viewer-active .modal-content h2 {
-        font-size: 25px;
-    }
-
-    .modal-container.pdf-viewer-active .modal-body {
-        margin-top: 15px;
-    }
-
-    .pdf-viewer-frame {
-        min-height: 250px;
-    }
+    font-size: clamp(18px, 2vw, 27px);
+    line-height: 1.25;
 }
 
+.modal-container.pdf-viewer-active .modal-author {
+    flex-shrink: 0;
 
-/* =========================================================
-   OGL INTERACTIVE PDF FLIPBOOK
-   ========================================================= */
+    margin: 0;
 
-.flipbook-viewer {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* PDF reader area */
+
+.modal-container.pdf-viewer-active .modal-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+
+    min-height: 0;
+    margin-top: 8px;
+
+    overflow: hidden;
+}
+
+.modal-container.pdf-viewer-active .flipbook-viewer {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+
     width: 100%;
-    margin: 20px auto 0;
+    min-height: 0;
+
+    margin: 0;
 }
+
+/* Scrollable PDF pages */
+
+.modal-container.pdf-viewer-active .flipbook-stage.simple-pdf-reader {
+    display: block;
+    flex: 1 1 auto;
+
+    width: 100%;
+    height: auto;
+    min-height: 300px;
+    max-height: none;
+
+    padding: 16px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    box-sizing: border-box;
+
+    background: #f4f0f8;
+    border: none;
+    border-radius: 0;
+
+    scrollbar-gutter: stable;
+}
+
+.modal-container.pdf-viewer-active .flipbook-pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    max-width: 100%;
+
+    gap: 20px;
+    margin: 0 auto;
+}
+
+.modal-container.pdf-viewer-active .simple-pdf-page {
+    display: flex;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 100%;
+
+    padding: 0;
+    margin: 0;
+
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(40, 25, 60, 0.12);
+}
+
+.modal-container.pdf-viewer-active .simple-pdf-page canvas {
+    display: block;
+
+    max-width: 100%;
+    height: auto;
+
+    object-fit: contain;
+}
+
+/* Loading and error messages */
 
 .flipbook-loading,
 .flipbook-error {
@@ -1931,241 +2012,57 @@ a {
 .flipbook-error a {
     display: inline-block;
     margin-top: 12px;
+
     color: var(--primary, #6d4ea2);
     text-decoration: underline;
 }
 
-.flipbook-stage {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-    background: var(--off-white, #f8f6fb);
-    border: 1px solid var(--border, #e5deee);
-    border-radius: 8px;
-    padding: 12px;
+/* Hide old controls and original-file link */
+
+.modal-container.pdf-viewer-active .flipbook-controls,
+.modal-container.pdf-viewer-active #flipbookOpenOriginal {
+    display: none !important;
 }
 
-.flipbook-pages {
-    margin: 0 auto;
-}
+/* Keep the close button visible */
 
-.flipbook-pages .page {
-    background: #ffffff;
-    overflow: hidden;
-    box-sizing: border-box;
-}
-
-.flipbook-pages .page canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.flipbook-controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    padding: 18px 8px 5px;
-}
-
-.flipbook-controls button {
-    padding: 10px 18px;
-    border: 1px solid var(--primary, #6d4ea2);
-    border-radius: 6px;
-    background: #ffffff;
-    color: var(--primary, #6d4ea2);
-    cursor: pointer;
-    font: inherit;
-    transition:
-        background 0.2s ease,
-        color 0.2s ease;
-}
-
-.flipbook-controls button:hover:not(:disabled) {
-    background: var(--primary, #6d4ea2);
-    color: #ffffff;
-}
-
-.flipbook-controls button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-#flipbookPageNumber {
-    min-width: 80px;
-    text-align: center;
-    color: var(--text, #46365F);
-    font-size: 14px;
-}
-
-/* Flipbook modal layout */
-
-.modal-container.pdf-viewer-active {
-    width: min(100%, 1100px);
-    height: 90vh;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-}
-
-.modal-container.pdf-viewer-active .modal-content {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    padding: 55px 30px 20px;
-}
-
-.modal-container.pdf-viewer-active .modal-body {
-    flex: 1;
-    min-height: 0;
-    margin-top: 20px;
-}
-
-.modal-container.pdf-viewer-active .modal-footer {
-    flex-shrink: 0;
-    margin-top: 15px;
-    padding-top: 15px;
-}
-
-@media (max-width: 550px) {
-    .modal-container.pdf-viewer-active {
-        width: 100%;
-        height: 94vh;
-        max-height: 94vh;
-    }
-
-    .modal-container.pdf-viewer-active .modal-content {
-        padding: 55px 12px 15px;
-    }
-
-    .flipbook-stage {
-        padding: 4px;
-    }
-
-    .flipbook-controls {
-        gap: 8px;
-    }
-
-    .flipbook-controls button {
-        padding: 9px 12px;
-    }
-}
-
-/* =========================================================
-   OGL FULL-PAGE FLIPBOOK READER
-   ========================================================= */
-
-.resource-modal:has(.modal-container.pdf-viewer-active) {
-    padding: 0;
-}
-
-.resource-modal:has(.modal-container.pdf-viewer-active)
-.modal-overlay {
-    background: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-.modal-container.pdf-viewer-active {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-    margin: 0;
-    border-radius: 0;
-    box-shadow: none;
-    overflow: hidden;
-    background: #ffffff;
-}
-
-.modal-container.pdf-viewer-active .modal-content {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    padding: 80px 32px 24px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.modal-container.pdf-viewer-active .modal-meta {
-    flex-shrink: 0;
-}
-
-.modal-container.pdf-viewer-active .modal-content h2 {
-    flex-shrink: 0;
-    margin-bottom: 8px;
-}
-
-.modal-container.pdf-viewer-active .modal-author {
-    flex-shrink: 0;
-    margin-bottom: 0;
-}
-
-.modal-container.pdf-viewer-active .modal-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    margin-top: 16px;
-    overflow: hidden;
-}
-
-.modal-container.pdf-viewer-active .flipbook-viewer {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-}
-
-.modal-container.pdf-viewer-active .flipbook-stage {
-    flex: 1;
-    min-height: 0;
-    padding: 12px;
-    border: none;
-    border-radius: 0;
-    background: #f7f4fb;
-}
-
-.modal-container.pdf-viewer-active .flipbook-pages {
-    margin: auto;
-}
-
-.modal-container.pdf-viewer-active .flipbook-controls {
-    flex-shrink: 0;
-    padding: 16px 8px 8px;
-}
-
-.modal-container.pdf-viewer-active .modal-footer {
-    flex-shrink: 0;
-    margin-top: 12px;
-    padding-top: 12px;
-}
-
-/* Keep the close button visible above the full-page reader. */
 .modal-container.pdf-viewer-active .modal-close {
     position: fixed;
+
     top: 18px;
     right: 24px;
+
     z-index: 20;
 }
 
+/* Reader footer */
+
+.modal-container.pdf-viewer-active .modal-footer {
+    flex-shrink: 0;
+
+    margin-top: 5px;
+    padding-top: 6px;
+}
+
 /* Mobile layout */
+
 @media (max-width: 600px) {
+
     .modal-container.pdf-viewer-active .modal-content {
-        padding: 72px 12px 12px;
+        padding: 62px 10px 8px;
     }
 
-    .modal-container.pdf-viewer-active .flipbook-stage {
-        padding: 4px;
+    .modal-container.pdf-viewer-active .modal-content h2 {
+        font-size: 19px;
+        line-height: 1.25;
+    }
+
+    .modal-container.pdf-viewer-active .flipbook-stage.simple-pdf-reader {
+        padding: 6px;
+    }
+
+    .modal-container.pdf-viewer-active .flipbook-pages {
+        gap: 12px;
     }
 
     .modal-container.pdf-viewer-active .modal-close {
@@ -2178,204 +2075,324 @@ a {
     }
 }
 
-/* =========================================================
-   FULL-PAGE READER: COMPACT HEADER, LARGER PDF AREA
-   ========================================================= */
-
-.modal-container.pdf-viewer-active .modal-content {
-    padding: 66px 20px 10px;
-    gap: 0;
-}
-
-.modal-container.pdf-viewer-active .modal-meta {
-    margin-bottom: 6px;
-    font-size: 11px;
-}
-
-.modal-container.pdf-viewer-active .modal-content h2 {
-    font-size: clamp(18px, 2vw, 27px);
-    line-height: 1.25;
-    margin: 0 40px 5px 0;
-}
-
-.modal-container.pdf-viewer-active .modal-author {
-    font-size: 12px;
-    line-height: 1.4;
-    margin: 0;
-}
-
-.modal-container.pdf-viewer-active .modal-body {
-    flex: 1;
-    min-height: 0;
-    margin-top: 8px;
-}
-
-.modal-container.pdf-viewer-active .flipbook-viewer {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    margin: 0;
-}
-
-.modal-container.pdf-viewer-active .flipbook-stage {
-    width: 100%;
-    height: 100%;
-    flex: 1;
-    min-height: 0;
-    padding: 4px;
-}
-
-.modal-container.pdf-viewer-active .flipbook-controls {
-    padding: 8px 4px 2px;
-}
-
-.modal-container.pdf-viewer-active .modal-footer {
-    margin-top: 5px;
-    padding-top: 6px;
-}
-
-@media (max-width: 600px) {
-    .modal-container.pdf-viewer-active .modal-content {
-        padding: 62px 10px 8px;
-    }
-
-    .modal-container.pdf-viewer-active .modal-content h2 {
-        font-size: 19px;
-        line-height: 1.25;
-    }
-}
-
 
 /* =========================================================
-   FIX FLIPBOOK CLIPPING
+   OGL PDF READER TOOLBAR
    ========================================================= */
 
-.modal-container.pdf-viewer-active {
-    overflow: auto;
-}
-
-.modal-container.pdf-viewer-active .modal-content {
-    height: auto;
-    min-height: 100%;
-    overflow: visible;
-}
-
-.modal-container.pdf-viewer-active .modal-body {
-    flex: 1 1 auto;
-    min-height: 300px;
-    overflow: visible;
-}
-
-.modal-container.pdf-viewer-active .flipbook-viewer {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: visible;
-}
-
-.modal-container.pdf-viewer-active .flipbook-stage {
-    height: auto;
-    min-height: 420px;
-    overflow: visible;
-    padding: 12px;
-}
-
-.modal-container.pdf-viewer-active .flipbook-pages {
-    max-width: 100%;
-    margin: auto;
-}
-
-.modal-container.pdf-viewer-active .flipbook-pages .page {
-    max-width: 100%;
-    overflow: hidden;
-}
-
-.modal-container.pdf-viewer-active .flipbook-pages .page canvas {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-@media (max-width: 600px) {
-    .modal-container.pdf-viewer-active .flipbook-stage {
-        min-height: 320px;
-        padding: 4px;
-    }
-}
-
-/* =========================================================
-   OGL SIMPLE PDF READER
-   Scrollable pages without flipbook controls
-   ========================================================= */
-
-.modal-container.pdf-viewer-active .flipbook-viewer {
+.modal-container.pdf-viewer-active .pdf-toolbar {
     display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    width: 100%;
-    min-height: 0;
-    margin: 0;
-}
-
-.modal-container.pdf-viewer-active .flipbook-stage.simple-pdf-reader {
-    display: block;
-    flex: 1 1 auto;
-    width: 100%;
-    height: auto;
-    min-height: 300px;
-    max-height: none;
-    padding: 16px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    box-sizing: border-box;
-    background: #f4f0f8;
-    border: none;
-    border-radius: 0;
-    scrollbar-gutter: stable;
-}
-
-.modal-container.pdf-viewer-active .flipbook-pages {
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 20px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+
     width: 100%;
-    max-width: 100%;
-    margin: 0 auto;
+    padding: 12px 18px;
+    margin: 10px 0 12px;
+
+    background: #fff7fb;
+    border: 1px solid #f1dce8;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 12px rgba(90, 50, 75, 0.06);
+
+    box-sizing: border-box;
 }
 
-.modal-container.pdf-viewer-active .simple-pdf-page {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    max-width: 100%;
-    padding: 0;
-    margin: 0;
-    background: #ffffff;
-    box-shadow: 0 2px 12px rgba(40, 25, 60, 0.12);
+.modal-container.pdf-viewer-active .pdf-toolbar[hidden] {
+    display: none;
 }
+
+.modal-container.pdf-viewer-active .pdf-toolbar-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.modal-container.pdf-viewer-active .pdf-toolbar button {
+    min-height: 36px;
+    padding: 7px 13px;
+
+    border: 1px solid #e8c6d9;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #594052;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.modal-container.pdf-viewer-active .pdf-toolbar button:hover:not(:disabled) {
+    background: #fce8f1;
+    border-color: #d99cba;
+    color: #713e5b;
+
+    box-shadow: 0 3px 8px rgba(120, 65, 95, 0.10);
+    transform: translateY(-1px);
+}
+
+.modal-container.pdf-viewer-active .pdf-toolbar button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.modal-container.pdf-viewer-active .pdf-toolbar button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.modal-container.pdf-viewer-active #pdfZoomLevel {
+    min-width: 48px;
+
+    color: #594052;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.modal-container.pdf-viewer-active #pdfPageCounter {
+    padding: 7px 12px;
+
+    border-radius: 8px;
+    background: #ffffff;
+
+    color: #594052;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.modal-container.pdf-viewer-active #pdfFitWidth {
+    background: #f8e4ee;
+    border-color: #edc6d9;
+    color: #713e5b;
+}
+
+.modal-container.pdf-viewer-active #pdfFullscreen {
+    background: #714b68;
+    border-color: #714b68;
+    color: #ffffff;
+}
+
+.modal-container.pdf-viewer-active #pdfFullscreen:hover {
+    background: #593951;
+    border-color: #593951;
+}
+
+/* Mobile toolbar */
+
+@media (max-width: 600px) {
+
+    .modal-container.pdf-viewer-active .pdf-toolbar {
+        align-items: stretch;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .modal-container.pdf-viewer-active .pdf-toolbar-group {
+        justify-content: center;
+        width: 100%;
+        gap: 7px;
+    }
+
+    .modal-container.pdf-viewer-active .pdf-toolbar button {
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+}
+
+
+/* ===============================
+   ADVANCED RESOURCE FILTERS
+================================ */
+
+.resource-advanced-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 24px;
+    margin-bottom: 28px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 200px;
+    flex: 1;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.3px;
+}
+
+.filter-group select,
+.filter-group input[type="date"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.filter-group select:focus,
+.filter-group input[type="date"]:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(95, 76, 128, 0.10);
+}
+
+.filter-group select:hover,
+.filter-group input[type="date"]:hover {
+    border-color: var(--primary-color);
+}
+
+
+/* ===============================
+   EMPTY STATE RESET BUTTON
+================================ */
+
+.empty-state .secondary-button {
+    margin-top: 20px;
+    padding: 13px 24px;
+    border-radius: 30px;
+    background: var(--primary-color);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.empty-state .secondary-button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+
+/* ===============================
+   RESPONSIVE FILTERS
+================================ */
+
+@media (max-width: 768px) {
+
+    .resource-advanced-filters {
+        gap: 15px;
+    }
+
+    .filter-group {
+        min-width: 100%;
+    }
+
+    .filter-group select,
+    .filter-group input[type="date"] {
+        min-height: 46px;
+    }
+
+}
+
+
+/* =========================================================
+   OGL PDF READER — SMOOTH TRANSITIONS
+   ========================================================= */
+
+/* Smooth PDF page resizing */
 
 .modal-container.pdf-viewer-active .simple-pdf-page canvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
+    transition:
+        width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.modal-container.pdf-viewer-active .flipbook-controls {
-    display: none !important;
+/* Smooth Fit Width button feedback */
+
+.modal-container.pdf-viewer-active #pdfFitWidth {
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
-.modal-container.pdf-viewer-active #flipbookOpenOriginal {
-    display: none !important;
+.modal-container.pdf-viewer-active #pdfFitWidth:active {
+    transform: scale(0.96);
 }
 
-@media (max-width: 600px) {
-    .modal-container.pdf-viewer-active .flipbook-stage.simple-pdf-reader {
-        padding: 6px;
+/* Fullscreen entrance animation */
+
+.modal-container.pdf-viewer-active:fullscreen {
+    animation: pdfFullscreenEnter 0.35s ease both;
+}
+
+@keyframes pdfFullscreenEnter {
+    from {
+        opacity: 0.85;
+        transform: scale(0.985);
     }
 
-    .modal-container.pdf-viewer-active .flipbook-pages {
-        gap: 12px;
+    to {
+        opacity: 1;
+        transform: scale(1);
     }
+}
+
+/* Smooth fullscreen button feedback */
+
+.modal-container.pdf-viewer-active #pdfFullscreen {
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.modal-container.pdf-viewer-active #pdfFullscreen:active {
+    transform: scale(0.96);
+}
+
+/* =========================================================
+   PDF READER — FULLSCREEN EXIT TRANSITION
+   ========================================================= */
+
+.modal-container.pdf-viewer-active.pdf-fullscreen-exit {
+    animation: pdfFullscreenExit 0.36s ease both;
+}
+
+@keyframes pdfFullscreenExit {
+
+    from {
+        opacity: 0.85;
+        transform: scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
 }
